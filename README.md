@@ -1,17 +1,18 @@
 # NEXUS SCOUT
 
-Robô de pesquisa comercial para identificar **leads de produtos** e avaliar oportunidades de revenda com capital inicial de até R$ 1.000.
+Robô de pesquisa comercial para identificar **leads de produtos** e avaliar oportunidades de revenda com capital inicial de até **R$ 1.000**.
 
-> Importante: menções, tendências e notícias são apenas sinais de interesse. O sistema não deve afirmar volume de vendas, preço de fornecedor ou margem sem evidência verificável.
+## Versão 0.2.0 — primeira coleta automatizada
 
-## Estado inicial
+A base já está integrada ao GitHub e possui:
 
-Esta é a base do projeto integrada ao GitHub. A primeira etapa prepara execução automatizada, armazenamento de resultados em JSON e validações. As fontes comerciais serão habilitadas individualmente após validação de acesso e regras de uso.
+- Coletor do feed público do Google Trends Brasil (sinais de interesse).
+- Classificação de leads separados de oportunidades validadas.
+- Cálculo de lucro líquido e margem quando todos os custos são conhecidos.
+- Testes automatizados para os cálculos e regras de evidência.
+- GitHub Actions agendado a cada 30 minutos, com execução manual e relatório como artefato.
 
-## Requisitos
-
-- Python 3.11+
-- GitHub Actions (execução agendada e manual)
+> **Limitação importante:** tendências não são vendas. Esta versão ainda não coleta preços de fornecedores, preços de venda ou volume real de vendas. Portanto, não recomenda compra nem apresenta margem estimada sem dados verificáveis.
 
 ## Executar localmente (Windows)
 
@@ -22,32 +23,31 @@ pip install -r requirements.txt
 python -m nexus_scout.cli
 ```
 
-## Saídas
+Para executar os testes: `pip install pytest` e depois `pytest -q`.
 
-- `data/opportunities.json`: oportunidades confirmadas ou leads em pesquisa.
-- `data/run_status.json`: horário, fontes consultadas e erros.
+## Relatórios
 
-O diretório `data/` é versionado apenas por arquivos de exemplo; os resultados reais são publicados como artefato do GitHub Actions para evitar commits automáticos a cada varredura.
+- `data/run_status.json`: fontes consultadas, horário e erros.
+- `data/opportunities.json`: leads para pesquisa e oportunidades validadas (vazio até haver evidências comerciais suficientes).
 
-## Agendamento
+Os relatórios das execuções na nuvem ficam disponíveis em **Actions → NEXUS SCOUT - Pesquisa → execução → Artifacts** por 14 dias.
 
-O workflow está configurado para execução a cada 30 minutos e também pode ser iniciado manualmente em **Actions → NEXUS SCOUT - Pesquisa**. O GitHub pode atrasar execuções agendadas; não é um relógio de tempo real.
+## Frequência
 
-## Princípios de qualidade
-
-1. Não inventar produto, fornecedor, preço, vendas ou margem.
-2. Distinguir sinal de tendência, oferta observada e oportunidade validada.
-3. Registrar URL, fonte e data/hora de cada evidência.
-4. Calcular lucro somente quando os custos necessários forem conhecidos; caso contrário, exibir "dados insuficientes".
-5. Respeitar limites de acesso, autenticação, termos e rate limits de cada fonte.
+O workflow usa cron de 30 minutos. O GitHub pode atrasar execuções agendadas; não é um relógio em tempo real. A execução manual está disponível em **Actions → NEXUS SCOUT - Pesquisa → Run workflow**.
 
 ## Próximas integrações
 
-- Mercado Livre: API oficial e autorização, após confirmar os endpoints e permissões disponíveis.
-- Amazon: integração autorizada, quando houver elegibilidade e credenciais.
-- Shopee: etapa posterior, conforme solicitado; não exige cadastro nesta fase.
-- Alertas: WhatsApp/e-mail somente após configuração explícita de credenciais.
+1. Fontes autorizadas de ofertas e catálogo com links diretos de compra.
+2. APIs oficiais de marketplace, após validação de permissões e autenticação.
+3. Comparação de fornecedor, concorrência, taxas, frete e lucro líquido.
+4. Shopee posteriormente, conforme combinado.
+5. Alertas WhatsApp/e-mail após configuração segura das credenciais.
 
-## Segurança
+## Segurança e qualidade
 
-Nunca coloque tokens, senhas ou arquivos `.env` no repositório. Use GitHub Secrets para credenciais futuras.
+- Não colocar tokens, senhas ou arquivos `.env` no repositório.
+- Usar GitHub Secrets para credenciais futuras.
+- Não contornar autenticação, bloqueios ou limites de acesso.
+- Registrar fonte, URL e horário de cada evidência.
+- Exibir "dados insuficientes" quando faltar preço, frete, taxas ou fornecedor.

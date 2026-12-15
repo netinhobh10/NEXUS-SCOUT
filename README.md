@@ -2,19 +2,34 @@
 
 Robô de pesquisa comercial para identificar **leads de produtos** e avaliar oportunidades de revenda com capital inicial de até **R$ 1.000**.
 
-## Versão 0.2.0 — primeira coleta automatizada
+## Versão 0.3.0 — sinais de tendência + referências de concorrência
 
-A base já está integrada ao GitHub e possui:
+- Coleta sinais de interesse do feed público do Google Trends Brasil.
+- Consulta anúncios do Mercado Livre Brasil pela API, quando o token OAuth está configurado.
+- Registra título, preço anunciado, link, vendedor, condição e horário da consulta.
+- Mantém leads separados de oportunidades validadas.
+- Calcula lucro líquido e margem somente quando todos os custos são conhecidos.
+- Testes automatizados para normalização e regras de evidência.
+- GitHub Actions a cada 30 minutos, com execução manual e relatório como artefato.
 
-- Coletor do feed público do Google Trends Brasil (sinais de interesse).
-- Classificação de leads separados de oportunidades validadas.
-- Cálculo de lucro líquido e margem quando todos os custos são conhecidos.
-- Testes automatizados para os cálculos e regras de evidência.
-- GitHub Actions agendado a cada 30 minutos, com execução manual e relatório como artefato.
+> **Importante:** preço anunciado no Mercado Livre é referência de concorrência, não custo de fornecedor. Quantidade disponível não é volume de vendas. Esta versão ainda não confirma vendas realizadas nem encontra automaticamente fornecedores. Não recomenda compra sem custo de aquisição, frete, taxas e preço de venda verificáveis.
 
-> **Limitação importante:** tendências não são vendas. Esta versão ainda não coleta preços de fornecedores, preços de venda ou volume real de vendas. Portanto, não recomenda compra nem apresenta margem estimada sem dados verificáveis.
+## Configurar API do Mercado Livre
+
+A integração usa OAuth e requer um Access Token válido. A documentação oficial explica a autorização e o envio do token no cabeçalho Bearer:
+- [Autenticação e autorização](https://developers.mercadolivre.com.br/pt_br/autenticacao-e-autorizacao)
+- [Busca de itens](https://developers.mercadolivre.com.br/pt_br/itens-e-buscas)
+
+1. Crie uma aplicação no portal de desenvolvedores do Mercado Livre e conclua o fluxo OAuth.
+2. Guarde o Access Token como GitHub Actions Secret com o nome `MERCADOLIVRE_ACCESS_TOKEN`.
+3. Nunca coloque o token no código, no README ou em arquivos versionados.
+4. Execute **Actions → NEXUS SCOUT - Pesquisa → Run workflow** para validar.
+
+Sem o segredo, o robô registra `needs_configuration` e continua gerando o relatório de tendências. Se a API responder 401/403, o relatório registra o erro; não considera a coleta bem-sucedida.
 
 ## Executar localmente (Windows)
+
+Defina a variável de ambiente `MERCADOLIVRE_ACCESS_TOKEN` na sessão e execute:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -23,24 +38,24 @@ pip install -r requirements.txt
 python -m nexus_scout.cli
 ```
 
-Para executar os testes: `pip install pytest` e depois `pytest -q`.
+Testes: `pip install pytest` e `pytest -q`.
 
 ## Relatórios
 
-- `data/run_status.json`: fontes consultadas, horário e erros.
-- `data/opportunities.json`: leads para pesquisa e oportunidades validadas (vazio até haver evidências comerciais suficientes).
+- `data/run_status.json`: estado das fontes, horário e erros.
+- `data/opportunities.json`: leads, anúncios concorrentes e oportunidades validadas (vazio até haver evidências comerciais suficientes).
 
-Os relatórios das execuções na nuvem ficam disponíveis em **Actions → NEXUS SCOUT - Pesquisa → execução → Artifacts** por 14 dias.
+Os relatórios na nuvem ficam em **Actions → execução → Artifacts** por 14 dias.
 
 ## Frequência
 
-O workflow usa cron de 30 minutos. O GitHub pode atrasar execuções agendadas; não é um relógio em tempo real. A execução manual está disponível em **Actions → NEXUS SCOUT - Pesquisa → Run workflow**.
+O workflow usa cron de 30 minutos. O GitHub pode atrasar execuções agendadas; não é um relógio em tempo real.
 
-## Próximas integrações
+## Próximas etapas
 
-1. Fontes autorizadas de ofertas e catálogo com links diretos de compra.
-2. APIs oficiais de marketplace, após validação de permissões e autenticação.
-3. Comparação de fornecedor, concorrência, taxas, frete e lucro líquido.
+1. Validar acesso à API do Mercado Livre com OAuth no ambiente do usuário.
+2. Integrar fontes autorizadas de fornecedores com preço e disponibilidade.
+3. Comparar custos, frete, taxas e concorrentes para calcular lucro líquido.
 4. Shopee posteriormente, conforme combinado.
 5. Alertas WhatsApp/e-mail após configuração segura das credenciais.
 

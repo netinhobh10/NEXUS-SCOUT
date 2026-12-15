@@ -1,0 +1,33 @@
+name: NEXUS SCOUT - Pesquisa
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Executar diagnóstico e gerar relatório
+        run: python -m nexus_scout.cli
+      - name: Publicar relatório
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-scout-relatorio
+          path: data/
+          if-no-files-found: error
+          retention-days: 14

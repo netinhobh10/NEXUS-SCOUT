@@ -6,6 +6,7 @@ from pathlib import Path
 
 from nexus_scout.analysis import evaluate_lead
 from nexus_scout.sources.google_trends import collect_trends
+from nexus_scout.sources.mercado_livre import collect_marketplace_listings
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -16,20 +17,29 @@ def main() -> None:
     DATA.mkdir(exist_ok=True)
     now = datetime.now(timezone.utc).isoformat()
     source_result = collect_trends()
+    trend_items = source_result.get("items", [])
     leads = [
         evaluate_lead({**item, "checked_at": source_result["checked_at"]}, CAPITAL_LIMIT)
-        for item in source_result.get("items", [])
+        for item in trend_items
         if item.get("title")
     ]
+
+    marketplace_result = collect_marketplace_listings(
+        [item.get("title", "") for item in trend_items if item.get("title")]
+    )
     status = {
-        "project": "NEXUS SCOUT", "version": "0.2.1", "generated_at": now,
+        "project": "NEXUS SCOUT", "version": "0.3.0", "generated_at": now,
         "status": "completed" if source_result["status"] in {"ok", "empty"} else "partial",
         "capital_limit_brl": CAPITAL_LIMIT,
-        "sources": [{key: value for key, value in source_result.items() if key != "items"}],
+        "sources": [
+            {key: value for key, value in source_result.items() if key != "items"},
+            {key: value for key, value in marketplace_result.items() if key != "items"},
+        ],
         "notes": [
             "Google Trends fornece sinais de interesse, não volume de vendas.",
-            "Nenhum preço de fornecedor ou margem é presumido.",
-            "Leads precisam de validação comercial antes de qualquer investimento.",
+            "Anúncios do Mercado Livre são referências de concorrência, não preços de fornecedor.",
+            "Quantidade disponível no anúncio não é interpretada como unidades vendidas.",
+            "Nenhuma margem é presumida; custo de fornecedor, frete e taxas ainda precisam ser comprovados.",
         ],
     }
     opportunities = {
@@ -38,11 +48,13 @@ def main() -> None:
         "items": [],
         "validated_opportunities": [],
         "leads_to_research": leads,
-        "message": "Não há oportunidades validadas. Os sinais encontrados são apenas leads para pesquisa; faltam fornecedor, custo total e preço de venda verificáveis.",
+        "marketplace_listings": marketplace_result.get("items", []),
+        "message": "Não há oportunidades validadas. Leads e preços de anúncios ainda precisam de fornecedor, custo total, taxas e preço de venda verificáveis.",
     }
     (DATA / "run_status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
     (DATA / "opportunities.json").write_text(json.dumps(opportunities, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"NEXUS SCOUT 0.2.1 — fonte: {source_result['status']} ({source_result['items_found']} sinais)")
+    print(f"NEXUS SCOUT 0.3.0 — Trends: {source_result['status']} ({source_result['items_found']} sinais)")
+    print(f"Mercado Livre: {marketplace_result['status']} ({marketplace_result['items_found']} anúncios)")
     print(f"Leads para pesquisa: {len(leads)} | Oportunidades validadas: 0")
 
 

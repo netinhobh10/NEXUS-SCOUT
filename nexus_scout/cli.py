@@ -22,7 +22,7 @@ def main() -> None:
         if item.get("title")
     ]
     status = {
-        "project": "NEXUS SCOUT", "version": "0.2.0", "generated_at": now,
+        "project": "NEXUS SCOUT", "version": "0.2.1", "generated_at": now,
         "status": "completed" if source_result["status"] in {"ok", "empty"} else "partial",
         "capital_limit_brl": CAPITAL_LIMIT,
         "sources": [{key: value for key, value in source_result.items() if key != "items"}],
@@ -33,13 +33,16 @@ def main() -> None:
         ],
     }
     opportunities = {
-        "generated_at": now, "capital_limit_brl": CAPITAL_LIMIT,
-        "validated_opportunities": [], "leads_to_research": leads,
-        "message": "Nenhuma oportunidade validada. Os leads são apenas sinais de interesse; faltam fornecedor, custo total e preço de venda verificáveis.",
+        "generated_at": now,
+        "capital_limit_brl": CAPITAL_LIMIT,
+        "items": [],
+        "validated_opportunities": [],
+        "leads_to_research": leads,
+        "message": "Não há oportunidades validadas. Os sinais encontrados são apenas leads para pesquisa; faltam fornecedor, custo total e preço de venda verificáveis.",
     }
     (DATA / "run_status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
     (DATA / "opportunities.json").write_text(json.dumps(opportunities, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"NEXUS SCOUT 0.2.0 — fonte: {source_result['status']} ({source_result['items_found']} sinais)")
+    print(f"NEXUS SCOUT 0.2.1 — fonte: {source_result['status']} ({source_result['items_found']} sinais)")
     print(f"Leads para pesquisa: {len(leads)} | Oportunidades validadas: 0")
 
 

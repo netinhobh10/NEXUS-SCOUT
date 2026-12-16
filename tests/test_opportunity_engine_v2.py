@@ -60,7 +60,7 @@ def test_unconfirmed_sales_volume_blocks_buy():
 
 def test_capital_limit_blocks_buy():
     result = evaluate_opportunity(
-        complete_evidence(supplier_price_brl=900.0, selling_price_brl=1_200.0),
+        complete_evidence(supplier_price_brl=990.0, selling_price_brl=1_200.0),
         capital_limit_brl=CAPITAL_LIMIT_BRL,
     )
     assert result["status"] == "INVESTIGATE"

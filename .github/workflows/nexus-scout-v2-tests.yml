@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/nexus-scout-2.0-foundation
+      - integration/pricebuddy-adaptation
   pull_request:
     branches:
       - main

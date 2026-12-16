@@ -7,6 +7,7 @@ from pathlib import Path
 from nexus_scout.analysis import evaluate_lead
 from nexus_scout.sources.google_trends import collect_trends
 from nexus_scout.sources.mercado_livre import collect_marketplace_listings
+from nexus_scout.sources.competitor_summary import summarize_competitor_prices
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -49,6 +50,7 @@ def main() -> None:
         "validated_opportunities": [],
         "leads_to_research": leads,
         "marketplace_listings": marketplace_result.get("items", []),
+        "competitor_price_summaries": summarize_competitor_prices(marketplace_result.get("items", [])),
         "message": "Não há oportunidades validadas. Leads e preços de anúncios ainda precisam de fornecedor, custo total, taxas e preço de venda verificáveis.",
     }
     (DATA / "run_status.json").write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
